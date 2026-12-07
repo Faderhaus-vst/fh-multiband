@@ -1,0 +1,146 @@
+// FH Multiband: Wörterbuch Englisch/Deutsch (Schlüssel, Englisch, Deutsch). Anleitung: PB Kit\I18N.md.
+// Preset-Namen: Schlüssel = bisheriger deutscher Name (steht so in gespeicherten Projekten), nie ändern.
+#include "PbI18n.h"
+
+const pb::i18n::Table& pb::i18n::pluginStrings()
+{
+    static const Table table {
+        // Parameter (Host und Editor). Band-Parameter "Band n Threshold" ... sind in beiden Sprachen gleich,
+        // die übrigen haben je Band einen Schlüssel.
+        { "param.phase",     "Phase",     "Phase" },
+        { "param.lookahead", "Lookahead", "Lookahead" },
+        { "param.analyzer",  "Analyzer",  "Analyzer" },
+        { "param.mix",       "Mix",       "Mix" },
+        { "param.input",     "Input",     "Input" },
+        { "param.output",    "Output",    "Output" },
+        { "param.b1used",      "Band 1 Active",       "Band 1 angelegt" },
+        { "param.b2used",      "Band 2 Active",       "Band 2 angelegt" },
+        { "param.b3used",      "Band 3 Active",       "Band 3 angelegt" },
+        { "param.b4used",      "Band 4 Active",       "Band 4 angelegt" },
+        { "param.b5used",      "Band 5 Active",       "Band 5 angelegt" },
+        { "param.b6used",      "Band 6 Active",       "Band 6 angelegt" },
+
+        { "param.b1lo",        "Band 1 Low",          "Band 1 unten" },
+        { "param.b2lo",        "Band 2 Low",          "Band 2 unten" },
+        { "param.b3lo",        "Band 3 Low",          "Band 3 unten" },
+        { "param.b4lo",        "Band 4 Low",          "Band 4 unten" },
+        { "param.b5lo",        "Band 5 Low",          "Band 5 unten" },
+        { "param.b6lo",        "Band 6 Low",          "Band 6 unten" },
+
+        { "param.b1hi",        "Band 1 High",         "Band 1 oben" },
+        { "param.b2hi",        "Band 2 High",         "Band 2 oben" },
+        { "param.b3hi",        "Band 3 High",         "Band 3 oben" },
+        { "param.b4hi",        "Band 4 High",         "Band 4 oben" },
+        { "param.b5hi",        "Band 5 High",         "Band 5 oben" },
+        { "param.b6hi",        "Band 6 High",         "Band 6 oben" },
+
+        { "param.b1slope",     "Band 1 Slope",        "Band 1 Flanke" },
+        { "param.b2slope",     "Band 2 Slope",        "Band 2 Flanke" },
+        { "param.b3slope",     "Band 3 Slope",        "Band 3 Flanke" },
+        { "param.b4slope",     "Band 4 Slope",        "Band 4 Flanke" },
+        { "param.b5slope",     "Band 5 Slope",        "Band 5 Flanke" },
+        { "param.b6slope",     "Band 6 Slope",        "Band 6 Flanke" },
+
+        { "param.b1mode",      "Band 1 Mode",         "Band 1 Modus" },
+        { "param.b2mode",      "Band 2 Mode",         "Band 2 Modus" },
+        { "param.b3mode",      "Band 3 Mode",         "Band 3 Modus" },
+        { "param.b4mode",      "Band 4 Mode",         "Band 4 Modus" },
+        { "param.b5mode",      "Band 5 Mode",         "Band 5 Modus" },
+        { "param.b6mode",      "Band 6 Mode",         "Band 6 Modus" },
+
+        { "param.b1level",     "Band 1 Level",        "Band 1 Pegel" },
+        { "param.b2level",     "Band 2 Level",        "Band 2 Pegel" },
+        { "param.b3level",     "Band 3 Level",        "Band 3 Pegel" },
+        { "param.b4level",     "Band 4 Level",        "Band 4 Pegel" },
+        { "param.b5level",     "Band 5 Level",        "Band 5 Pegel" },
+        { "param.b6level",     "Band 6 Level",        "Band 6 Pegel" },
+
+        { "param.b1sclo",      "Band 1 SC Low",       "Band 1 SC tief" },
+        { "param.b2sclo",      "Band 2 SC Low",       "Band 2 SC tief" },
+        { "param.b3sclo",      "Band 3 SC Low",       "Band 3 SC tief" },
+        { "param.b4sclo",      "Band 4 SC Low",       "Band 4 SC tief" },
+        { "param.b5sclo",      "Band 5 SC Low",       "Band 5 SC tief" },
+        { "param.b6sclo",      "Band 6 SC Low",       "Band 6 SC tief" },
+
+        { "param.b1schi",      "Band 1 SC High",      "Band 1 SC hoch" },
+        { "param.b2schi",      "Band 2 SC High",      "Band 2 SC hoch" },
+        { "param.b3schi",      "Band 3 SC High",      "Band 3 SC hoch" },
+        { "param.b4schi",      "Band 4 SC High",      "Band 4 SC hoch" },
+        { "param.b5schi",      "Band 5 SC High",      "Band 5 SC hoch" },
+        { "param.b6schi",      "Band 6 SC High",      "Band 6 SC hoch" },
+
+        // Auswahl (Reihenfolge in MultibandParams.h)
+        { "choice.slope.6",        "6 dB/Oct",    "6 dB/Okt" },
+        { "choice.slope.12",       "12 dB/Oct",   "12 dB/Okt" },
+        { "choice.slope.24",       "24 dB/Oct",   "24 dB/Okt" },
+        { "choice.slope.48",       "48 dB/Oct",   "48 dB/Okt" },
+        { "choice.mode.comp",      "Compression", "Kompression" },
+        { "choice.mode.exp",       "Expansion",   "Expansion" },
+        { "choice.stereo.lr",      "Left/Right",  "Links/Rechts" },
+        { "choice.stereo.ms",      "Mid/Side",    "Mitte/Seite" },
+        { "choice.stereo.m",       "Mid Only",    "nur Mitte" },
+        { "choice.stereo.s",       "Side Only",   "nur Seite" },
+        { "choice.sc.own",         "Own Range",   "Eigener Bereich" },
+        { "choice.phase.dynamic",  "Dynamic",     "Dynamisch" },
+        { "choice.analyzer.off",   "Off",         "Aus" },
+        { "choice.analyzer.out",   "Output",      "Ausgang" },
+        { "choice.analyzer.inout", "In + Out",    "Ein + Aus" },
+
+        // Anzeige
+        { "label.curve",     "TRANSFER CURVE", "KENNLINIE" },
+        { "label.threshold", "Threshold",      "Threshold" },
+        { "label.range",     "Range",          "Range" },
+        { "label.ratio",     "Ratio",          "Ratio" },
+        { "label.knee",      "Knee",           "Knee" },
+        { "label.attack",    "Attack",         "Attack" },
+        { "label.release",   "Release",        "Release" },
+        { "label.lookahead", "Lookahead",      "Lookahead" },
+        { "label.level",     "Level",          "Pegel" },
+        { "label.pan",       "Pan",            "Pan" },
+        { "label.midSide",   "Mid/Side",       "Mitte/Seite" },
+        { "label.link",      "Link",           "Link" },
+        { "label.scLo",      "SC Low",         "SC tief" },
+        { "label.scHi",      "SC High",        "SC hoch" },
+        { "label.mode",      "Mode",           "Modus" },
+        { "label.slope",     "Slope",          "Flanke" },
+        { "label.stereo",    "Stereo",         "Stereo" },
+        { "label.sidechain", "Sidechain",      "Sidechain" },
+        { "label.open.lo",   "low",            "tief" },
+        { "label.open.hi",   "high",           "hoch" },
+        { "label.gain",      "GAIN",           "REGELUNG" },
+        { "label.decimal",   ".",              "," },
+        { "label.hint",      "Double-click a gap: new band  ·  Drag an edge: frequency  ·  Drag a band: move and range  ·  "
+                             "Mouse wheel: threshold  ·  Right-click: more",
+                             "Doppelklick in eine Lücke: neues Band  ·  Grenze ziehen: Frequenz  ·  Band ziehen: verschieben und "
+                             "Range  ·  Mausrad: Threshold  ·  Rechtsklick: mehr" },
+        { "label.empty",     "Double-click the spectrum to add a band", "Doppelklick ins Spektrum legt ein Band an" },
+        { "tip.solo",        "Solo band",               "Band solo" },
+        { "tip.mute",        "Mute band",               "Band stumm" },
+        { "tip.delete",      "Delete band (Del)",       "Band löschen (Entf)" },
+        { "menu.newBand",    "New band here",           "Neues Band hier" },
+        { "menu.deleteBand", "Delete band",             "Band löschen" },
+
+        // Profi-Linie (ProEditor.h)
+        { "label.band",      "Band",                    "Band" },
+        { "label.solo",      "Solo",                    "Solo" },
+        { "label.mute",      "Mute",                    "Stumm" },
+        { "label.delete",    "Delete",                  "Löschen" },
+        { "label.hintShort", "Double-click a gap: new band",   "Doppelklick in eine Lücke: neues Band" },
+
+        // Werks-Presets (Kategorien Gesang, Kreativ stehen im Kit)
+        { "Grundlagen",              "Basics",              "Grundlagen" },
+        { "Breitband sanft",         "Gentle Wideband",     "Breitband sanft" },
+        { "Drei Bänder ausgleichen", "Balance Three Bands", "Drei Bänder ausgleichen" },
+        { "Kick-Druck",              "Kick Pressure",       "Kick-Druck" },
+        { "Overheads glätten",       "Smooth Overheads",    "Overheads glätten" },
+        { "Bass straffen",           "Tighten Bass",        "Bass straffen" },
+        { "Gesang aufräumen",        "Clean Up Vocals",     "Gesang aufräumen" },
+        { "Gesang entzischen",       "De-Ess Vocals",       "Gesang entzischen" },
+        { "Mixbus Tiefmitten",       "Mix Bus Low Mids",    "Mixbus Tiefmitten" },
+        { "Master vier Bänder",      "Master Four Bands",   "Master vier Bänder" },
+        { "Master Höhen breiter",    "Wider Master Highs",  "Master Höhen breiter" },
+        { "Aufwärts verdichten",     "Upward Compression",  "Aufwärts verdichten" },
+        { "Zerquetschte Mitten",     "Crushed Mids",        "Zerquetschte Mitten" },
+    };
+    return table;
+}

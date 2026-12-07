@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- PB-Logo-Muster: dunkle Kachel, Symbol als Strich in der Farbe des Plugins (Strich 12, runde Enden) -->
+  <rect x="4" y="4" width="248" height="248" rx="56" fill="#111111"/>
+  <rect x="4.5" y="4.5" width="247" height="247" rx="55.5" fill="none" stroke="#ffffff" stroke-opacity="0.08"/>
+  <g fill="none" stroke="#f472b6" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Multiband: drei Bänder, jedes auf eigener Höhe geregelt -->
+    <path d="M48 104 H92 Q100 104 104 112 L112 144 Q116 152 124 152 H140 Q148 152 152 144 L156 132 Q160 124 168 124 H208"/>
+    <path d="M48 196 H208" stroke-opacity="0.45"/>
+  </g>
+</svg>
