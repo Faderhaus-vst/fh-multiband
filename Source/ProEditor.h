@@ -17,6 +17,7 @@
 
 #include "FhPro.h"
 #include "Analyzer.h"
+#include "FhSmooth.h"
 #include "MultibandParams.h"
 #include <functional>
 #include <vector>
@@ -411,22 +412,28 @@ namespace mbui
 
         float liveGain (int b) const   { return frozenGain[(size_t) b]; }
 
-        void update()
+        /** Je Bild (dt = Sekunden seit dem letzten). */
+        void update (double dt)
         {
             const bool analyzing = juce::roundToInt (values.analyzer->load()) >= 1;
             if (frozen)
                 return;
             if (analyzing)
-                analyzer.update();
+                analyzer.update (dt);
             for (int b = 0; b < mb::maxBands; ++b)
                 frozenGain[(size_t) b] = meter.gainDb[(size_t) b].load();
-            // Spitzen: langsam fallend (0,25 dB je Bild)
+            // Pegel je Anzeigepunkt, leicht geglättet; Spitzen: langsam fallend (7,5 dB/s)
             const double sr = rate();
-            for (int i = 0; i <= N; ++i)
+            const auto read = [&] (std::vector<float>& levels, Analyzer::Stream stream)
             {
-                const float db = spectrumDb (Analyzer::output, i, sr);
-                peak[(size_t) i] = juce::jmax (db, peak[(size_t) i] - 0.25f);
-            }
+                for (int i = 0; i <= N; ++i)
+                    levels[(size_t) i] = spectrumDb (stream, i, sr);
+                pb::smooth::gaussian (levels, 1.7f, scratch);
+            };
+            read (specIn, Analyzer::input);
+            read (specOut, Analyzer::output);
+            for (int i = 0; i <= N; ++i)
+                peak[(size_t) i] = juce::jmax (specOut[(size_t) i], peak[(size_t) i] - 7.5f * (float) dt);
         }
 
         void createBand (float hz)
@@ -531,16 +538,18 @@ namespace mbui
                     const auto fillC = look.dark ? juce::Colour (170, 178, 190).withAlpha (0.16f) : juce::Colour (80, 88, 100).withAlpha (0.12f);
                     const auto lineC = look.dark ? juce::Colour (230, 234, 240).withAlpha (0.55f) : juce::Colour (40, 44, 50).withAlpha (0.45f);
                     juce::Path in, out, pk;
-                    in.startNewSubPath (14.0f, 280.0f);
-                    for (int i = 0; i <= N; ++i)
+                    std::vector<juce::Point<float>> pts ((size_t) N + 1);
+                    const auto add = [&] (juce::Path& path, const auto& levels, bool startNew)
                     {
-                        const float x = 14.0f + (float) i * 912.0f / (float) N;
-                        if (mode == 2)
-                            in.lineTo (x, SY (spectrumDb (Analyzer::input, i, sr)));
-                        const float yo = SY (spectrumDb (Analyzer::output, i, sr)), yp = SY (peak[(size_t) i]);
-                        if (i == 0) { out.startNewSubPath (x, yo); pk.startNewSubPath (x, yp); }
-                        else        { out.lineTo (x, yo); pk.lineTo (x, yp); }
-                    }
+                        for (int i = 0; i <= N; ++i)
+                            pts[(size_t) i] = { 14.0f + (float) i * 912.0f / (float) N, SY (levels[(size_t) i]) };
+                        pb::smooth::addCurve (path, pts, startNew);
+                    };
+                    in.startNewSubPath (14.0f, 280.0f);
+                    if (mode == 2)
+                        add (in, specIn, false);
+                    add (out, specOut, true);
+                    add (pk, peak, true);
                     in.lineTo (926.0f, 280.0f);
                     in.closeSubPath();
                     if (mode == 2)
@@ -549,9 +558,9 @@ namespace mbui
                         g.fillPath (in);
                     }
                     g.setColour (lineC);
-                    g.strokePath (out, juce::PathStrokeType (1.1f));
+                    g.strokePath (out, juce::PathStrokeType (1.2f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
                     g.setColour (lineC.withMultipliedAlpha (0.45f));
-                    g.strokePath (pk, juce::PathStrokeType (1.0f));
+                    g.strokePath (pk, juce::PathStrokeType (1.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
                 }
 
                 // Bänder
@@ -885,7 +894,7 @@ namespace mbui
             const double hz = hzOf (14.0f + (float) i * 912.0f / (float) N);
             if (hz >= sr * 0.5)
                 return -150.0f;
-            const double width = hz * 0.06;
+            const double width = hz * 0.1;
             return analyzer.levelDb (s, hz, width, sr) + 4.5f * (float) std::log2 (hz / 1000.0) - 6.0f;
         }
 
@@ -1084,6 +1093,7 @@ namespace mbui
         std::function<double()> sampleRate;
 
         std::array<float, mb::maxBands> frozenGain {};
+        std::vector<float> specIn = std::vector<float> ((size_t) N + 1, -150.0f), specOut = specIn, scratch;
         std::array<float, N + 1> peak = [] { std::array<float, N + 1> a {}; a.fill (-150.0f); return a; }();
         int hovered = -1, dragBand = -1, dragEdge = 0, partner = -1;
         juce::Point<float> dragStart;
@@ -1119,7 +1129,13 @@ namespace mbui
             if (initialBand >= 0)
                 select (initialBand);
             layoutContent();
+            display.update (1.0 / 30.0);
             tick();
+            clock = std::make_unique<pb::smooth::FrameClock> (display, [this] (double dt)
+            {
+                display.update (dt);
+                display.repaint();
+            });
         }
 
         void select (int b)
@@ -1149,7 +1165,6 @@ namespace mbui
 
         void tick() override
         {
-            display.update();
             if (selected >= 0 && ! values.band (selected).used)
                 select (-1);
             if (selected < 0)
@@ -1166,8 +1181,7 @@ namespace mbui
                     c->update (base, values.band (c->band), la, std::abs (display.liveGain (c->band)));
                     tabs.look = c->look;
                 }
-            display.repaint();
-            tabs.repaint();
+            tabs.repaint();   // die Anzeige zeichnet der Bildtakt
         }
 
     private:
@@ -1177,5 +1191,6 @@ namespace mbui
         std::vector<std::unique_ptr<BandConsole>> consoles;
         BandTabs tabs;
         int selected = -1;
+        std::unique_ptr<pb::smooth::FrameClock> clock;   // zuletzt: wird zuerst gelöscht
     };
 }
